@@ -1,4 +1,5 @@
 #!/bin/bash
+set -eo pipefail
 #
 # Copyright (c) 2019-2020 P3TERX <https://p3terx.com>
 #
@@ -94,8 +95,8 @@ function git_sparse_clone() {
 # 科学上网插件
 # git clone --depth=1 -b main https://github.com/fw876/helloworld package/luci-app-ssr-plus
 # git clone --depth=1  https://github.com/kenzok8/openwrt-packages package/kenzo
-git clone --depth=1 https://github.com/xiaorouji/openwrt-passwall-packages package/openwrt-passwall
-git clone --depth=1 https://github.com/xiaorouji/openwrt-passwall package/luci-app-passwall
+git clone --depth=1 https://github.com/Openwrt-Passwall/openwrt-passwall-packages package/openwrt-passwall
+git clone --depth=1 https://github.com/Openwrt-Passwall/openwrt-passwall package/luci-app-passwall
 # git clone --depth=1 https://github.com/xiaorouji/openwrt-passwall2 package/luci-app-passwall2
 # git_sparse_clone master https://github.com/vernesong/OpenClash luci-app-openclash
 
@@ -124,7 +125,7 @@ git clone --depth=1 https://github.com/sbwml/luci-app-alist package/luci-app-ali
 
 # Golang
 # git clone --depth=1 https://github.com/kenzok8/golang feeds/packages/lang/golang
-git clone --depth=1 https://github.com/sbwml/packages_lang_golang -b 24.x feeds/packages/lang/golang
+git clone --depth=1 https://github.com/sbwml/packages_lang_golang -b 26.x feeds/packages/lang/golang
 # ./scripts/feeds install -a -p golang
 
 # iStore
@@ -132,11 +133,17 @@ git clone --depth=1 https://github.com/sbwml/packages_lang_golang -b 24.x feeds/
 # git_sparse_clone main https://github.com/linkease/istore luci
 
 # Lang/rust
-git_sparse_clone master https://github.com/openwrt/packages lang
-unalias cp
-cp -rf package/lang/rust feeds/packages/lang/
-alias cp='cp -i'
-rm -rf package/lang
+# openwrt/packages removed lang/rust on 2026-12-20; this old core has no built-in Rust toolchain.
+# Pin the last Rust package commit instead of following the moving master branch.
+RUST_COMMIT="1d995816576cf8a10194ef8bb39b626c0d437cd0"
+RUST_TMP="$(mktemp -d)"
+git -C "$RUST_TMP" init -q
+git -C "$RUST_TMP" remote add origin https://github.com/openwrt/packages.git
+git -C "$RUST_TMP" fetch --depth=1 origin "$RUST_COMMIT"
+git -C "$RUST_TMP" checkout -q FETCH_HEAD -- lang/rust
+rm -rf feeds/packages/lang/rust
+cp -a "$RUST_TMP/lang/rust" feeds/packages/lang/
+rm -rf "$RUST_TMP"
 ./scripts/feeds install -a -p lang
 
 # Lucky
