@@ -125,7 +125,7 @@ git clone --depth=1 https://github.com/sbwml/luci-app-alist package/luci-app-ali
 
 # Golang
 # git clone --depth=1 https://github.com/kenzok8/golang feeds/packages/lang/golang
-git clone --depth=1 https://github.com/sbwml/packages_lang_golang -b 26.x feeds/packages/lang/golang
+git clone --depth=1 https://github.com/sbwml/packages_lang_golang -b 27.x feeds/packages/lang/golang
 # ./scripts/feeds install -a -p golang
 
 # iStore
