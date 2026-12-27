@@ -155,7 +155,12 @@ git clone https://github.com/gdy666/luci-app-lucky.git package/lucky && cd packa
 
 # MosDNS
 # git clone --depth=1 https://github.com/sbwml/v2ray-geodata package/v2ray-geodata
-git clone --depth=1 https://github.com/sbwml/luci-app-mosdns -b v5 package/luci-app-mosdns
+# The current v5 LuCI app uses ucode-based RPC, which this old core does not provide.
+# Pin the last revision before that rewrite; it still uses the compatible mosdns.sh backend.
+MOSDNS_COMMIT="737214d1794294d9580212cea3b705586b31ac5a"
+git clone --depth=1 -b v5 --single-branch https://github.com/sbwml/luci-app-mosdns package/luci-app-mosdns
+git -C package/luci-app-mosdns fetch --depth=1 origin "$MOSDNS_COMMIT"
+git -C package/luci-app-mosdns checkout -q FETCH_HEAD
 
 # Netdata
 # git clone --depth=1 https://github.com/Jason6111/luci-app-netdata package/luci-app-netdata
